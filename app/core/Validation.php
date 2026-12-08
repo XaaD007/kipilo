@@ -51,6 +51,20 @@ final class Validation
         return strlen($email) <= 190 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : null;
     }
 
+    /** Date « 2026-06-01 » (champ date) ou « 01/06/2026 » -> « 2026-06-01 », ou null si invalide. */
+    public static function date(string $valeur): ?string
+    {
+        $v = trim($valeur);
+        if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $v, $m)) {
+            [$a, $mo, $j] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+        } elseif (preg_match('#^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$#', $v, $m)) {
+            [$j, $mo, $a] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+        } else {
+            return null;
+        }
+        return $a >= 1900 && $a <= 2100 && checkdate($mo, $j, $a) ? sprintf('%04d-%02d-%02d', $a, $mo, $j) : null;
+    }
+
     /** Texte libre : espaces retirés, longueur maximale. Chaîne vide -> null. */
     public static function texte(mixed $valeur, int $max): ?string
     {

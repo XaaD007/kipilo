@@ -49,7 +49,11 @@ foreach ($modules as $m) {
                 <p><?= e(t('equipe.description')) ?></p>
             </a>
         <?php endif; ?>
-        <?php foreach (['membres', 'compta', 'import'] as $module): ?>
+        <a class="tuile" href="<?= e(url('membres')) ?>">
+            <h2><?= e(t('module.membres')) ?></h2>
+            <p><?= e(t('module.membres.description')) ?></p>
+        </a>
+        <?php foreach (['compta', 'import'] as $module): ?>
             <div class="tuile tuile-bientot">
                 <h2><?= e(t('module.' . $module)) ?></h2>
                 <p><?= e(t('module.' . $module . '.description')) ?></p>

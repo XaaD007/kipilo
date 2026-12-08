@@ -182,6 +182,37 @@ a.tuile:hover { border-color: var(--bleu); }
     .tableau td[data-label]::before { content: attr(data-label); display: block; font-size: .8rem; color: var(--texte-doux); }
 }
 
+/* Filtres, chiffres clés, étiquettes de statut */
+.filtres { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 1rem; }
+.filtres input, .filtres select { font: inherit; padding: .55rem .6rem; border: 1px solid var(--bord); border-radius: 8px; background: var(--blanc); }
+.filtres input[type="search"] { flex: 1 1 200px; }
+.chiffres { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin: 1rem 0; }
+@media (min-width: 700px) { .chiffres { grid-template-columns: repeat(4, 1fr); } }
+.chiffres div { background: var(--blanc); border: 1px solid var(--bord); border-radius: var(--rayon); padding: .75rem; }
+.chiffres span { display: block; font-size: .85rem; color: var(--texte-doux); }
+.chiffres strong { font-size: 1.25rem; color: var(--bleu); }
+.etiquette-paye { background: var(--vert-clair); color: var(--vert); }
+.etiquette-partiel { background: #fff3e0; color: var(--orange-fonce); }
+.etiquette-impaye { background: var(--rouge-clair); color: var(--rouge); }
+.etiquette-exempte { background: #eee; color: var(--texte-doux); }
+.champ-montant { max-width: 10rem; text-align: right; }
+.nombre { text-align: right; white-space: nowrap; }
+.alerte { color: var(--rouge); font-weight: 600; }
+.carte-inactive { opacity: .7; }
+.choix-type { display: flex; flex-wrap: wrap; gap: .5rem; }
+details.carte summary { cursor: pointer; }
+.formulaire textarea { font: inherit; }
+
+@media print {
+    .entete, .pied, .non-imprime, .boutons, .filtres { display: none !important; }
+    body { background: #fff; font-size: 12px; }
+    .tableau thead { display: table-header-group !important; }
+    .tableau, .tableau tbody { display: table !important; width: 100%; }
+    .tableau tr { display: table-row !important; border: 0 !important; }
+    .tableau td { display: table-cell !important; border-bottom: 1px solid #999 !important; }
+    .tableau td[data-label]::before { content: none !important; }
+}
+
 /* Pied de page */
 .pied { text-align: center; padding: 1rem; font-size: .85rem; color: var(--texte-doux); }
 .badge-local {

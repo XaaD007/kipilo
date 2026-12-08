@@ -35,6 +35,7 @@
             <?php endif; ?>
             <a href="<?= e(url('accueil')) ?>"><?= e(t('menu.accueil')) ?></a>
             <?php if ($asbl): ?>
+                <a href="<?= e(url('membres')) ?>"><?= e(t('module.membres')) ?></a>
                 <a href="<?= e(url('asbl', 'fiche')) ?>"><?= e(t('asbl.fiche.titre')) ?></a>
             <?php endif; ?>
             <?php if ((int) $utilisateur['super_admin'] === 1): ?>

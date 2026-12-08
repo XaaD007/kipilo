@@ -74,6 +74,21 @@ function date_fr(?string $date): string
     return $ts === false ? '' : (strlen($date) > 10 ? date('d/m/Y H:i', $ts) : date('d/m/Y', $ts));
 }
 
+/** Nom affiché d'une personne : « Dupont Marie » ou « Club X (ASBL) ». */
+function nom_personne(array $p): string
+{
+    if (($p['type'] ?? 'physique') === 'morale') {
+        return trim(($p['denomination'] ?? '') . (!empty($p['forme_legale']) ? ' (' . $p['forme_legale'] . ')' : ''));
+    }
+    return trim(($p['nom'] ?? '') . ' ' . ($p['prenom'] ?? ''));
+}
+
+/** Montant affiché à la belge : « 1.234,50 € ». */
+function montant(string|int|null $m): string
+{
+    return \Kipilo\Core\Montant::afficher($m);
+}
+
 /** IBAN lisible par groupes de 4 : BE68 5390 0754 7034. */
 function format_iban(string $iban): string
 {

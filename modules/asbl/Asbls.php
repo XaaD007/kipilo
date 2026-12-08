@@ -89,6 +89,7 @@ final class Asbls
             Depot::ajouterMembreEquipe($id, $utilisateurId, 'admin');
             Exercices::initialiser($id, $aujourdhui);
             Modules::demarrerEssai($id, $aujourdhui);
+            \Kipilo\Module\Membres\Membres::creerCategoriesParDefaut($id);
             return $id;
         });
         Audit::journaliser('asbl.creation', 'asbl', $id, ['denomination' => $d['denomination']], $id, $utilisateurId);

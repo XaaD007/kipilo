@@ -1,0 +1,20 @@
+<?php
+return [
+    'index'             => ['acces' => 'connecte', 'GET' => 'liste'],
+    'export'            => ['acces' => 'connecte', 'GET' => 'export'],
+    'ajouter'           => ['acces' => 'connecte', 'GET' => 'formAjouter', 'POST' => 'ajouter'],
+    'fiche'             => ['acces' => 'connecte', 'GET' => 'fiche'],
+    'modifier'          => ['acces' => 'connecte', 'GET' => 'formModifier', 'POST' => 'modifier'],
+    'sortie'            => ['acces' => 'connecte', 'GET' => 'formSortie', 'POST' => 'sortie'],
+    'annuler_sortie'    => ['acces' => 'connecte', 'POST' => 'annulerSortie'],
+    'readhesion'        => ['acces' => 'connecte', 'POST' => 'readhesion'],
+    'registre'          => ['acces' => 'connecte', 'GET' => 'registre'],
+    'registre_export'   => ['acces' => 'connecte', 'GET' => 'registreExport'],
+    'categories'        => ['acces' => 'connecte', 'GET' => 'categories', 'POST' => 'enregistrerCategorie'],
+    'cotisations'       => ['acces' => 'connecte', 'GET' => 'cotisations'],
+    'cotisations_export'=> ['acces' => 'connecte', 'GET' => 'cotisationsExport'],
+    'tarifs'            => ['acces' => 'connecte', 'POST' => 'tarifs'],
+    'generer'           => ['acces' => 'connecte', 'POST' => 'generer'],
+    'paiement'          => ['acces' => 'connecte', 'GET' => 'formPaiement', 'POST' => 'paiement'],
+    'cotisation_ajouter'=> ['acces' => 'connecte', 'POST' => 'ajouterCotisation'],
+];

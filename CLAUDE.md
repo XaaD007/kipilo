@@ -124,6 +124,10 @@ KIPILO/
   l'accès et le jeton CSRF de chaque POST ; les droits par ASBL se vérifient dans le contrôleur
   avec `Droits::exiger('permission')`.
 - Dates et heures calculées en PHP (`maintenant()`, heure belge), jamais `NOW()` en SQL.
+- Montants : `Montant::lire()` pour les saisies (« 1.234,56 »), `Montant::centimes()` pour
+  calculer, `montant()` pour afficher. Exports : `Csv::envoyer()` (UTF-8 BOM, « ; », formules neutralisées).
+- Lancer les tests avec Git Bash (`/c/xampp/php/php.exe tests/lanceur.php`) : PowerShell
+  masque parfois les erreurs fatales.
 - Pas de script ni de style dans le HTML (CSP stricte) : tout dans `public/assets/`.
   Confirmation avant action : `<form data-confirmer="Message ?">`.
 - Textes de l'interface via `t('cle')` (fichier `app/lang/fr.php`).
@@ -265,13 +269,17 @@ coder le module concerné.
   - numéro national du donateur requis pour les dons depuis 2024, à utiliser uniquement pour
     les attestations ;
   - nouveau format Belcotax (JSONL) à partir des revenus 2026.
-- **Registre des membres** (CSA, art. 9:3 ; **texte officiel non encore lu**, ejustice était
-  inaccessible). Ce que l'on en sait :
-  - registre tenu au siège par l'organe d'administration ;
-  - contenu : nom, prénom et domicile (personne morale : dénomination, forme, siège) ;
-  - admissions, démissions et exclusions inscrites, dans les 8 jours selon nos informations ;
-  - forme électronique possible ; les membres ont le droit de le consulter.
-  - **Vérifier sur ejustice avant de finaliser l'étape 3.**
+- **Registre des membres** (CSA, art. 9:3 ; **texte officiel lu sur Justel le 08/12/2026**) :
+  - l'organe d'administration tient au siège un registre des membres ;
+  - contenu : nom, prénom, domicile ; personne morale : dénomination, forme légale, adresse du siège ;
+  - toutes les décisions d'admission, de démission ou d'exclusion y sont inscrites
+    « endéans les huit jours de la connaissance » de la décision ;
+  - forme électronique possible (sur décision de l'organe d'administration) ;
+  - tout membre peut le consulter au siège (demande écrite) ; les autorités y ont accès sans
+    délai et peuvent en demander copies ou extraits (-> export CSV et impression) ;
+  - § 2 : les membres adhérents sont définis par les statuts (hors registre légal).
+  - Dans Kipilo : seules les catégories « membre effectif » forment le registre ; on garde la date
+    de décision ET la date d'inscription au registre ; on ne supprime jamais une adhésion.
 - **RGPD** (APD) :
   - les ASBL sont concernées ; registre des traitements (art. 30) à prévoir ;
   - minimisation des données, export des données d'une personne, anonymisation après les
@@ -312,7 +320,8 @@ C:\xampp\php\php.exe scripts\superadmin.php --base=test --email=...   # donner l
 - [x] Étape 0 – installation (08/12/2026)
 - [x] Étape 1 – socle (validée par Xavier)
 - [x] Étape 2 – fiche ASBL, exercices, équipe et invitations, offre (code et tests faits, à tester par Xavier)
-- [ ] Étape 3 – membres et cotisations
+- [x] Étape 3 – membres, registre légal, catégories, cotisations (code et tests faits, à tester par Xavier)
+  Xavier a demandé d'enchaîner les étapes et de tout vérifier en bloc.
 - [ ] Étape 4 – compta simplifiée
 - [ ] Étape 5 – import CSV
 
