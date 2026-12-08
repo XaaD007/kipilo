@@ -53,7 +53,19 @@ foreach ($modules as $m) {
             <h2><?= e(t('module.membres')) ?></h2>
             <p><?= e(t('module.membres.description')) ?></p>
         </a>
-        <?php foreach (['compta', 'import'] as $module): ?>
+        <?php if ($modules['compta']['actif'] ?? false): ?>
+            <a class="tuile" href="<?= e(url('compta')) ?>">
+                <h2><?= e(t('module.compta')) ?></h2>
+                <p><?= e(t('module.compta.description')) ?></p>
+            </a>
+        <?php else: ?>
+            <a class="tuile tuile-bientot" href="<?= e(url('asbl', 'fiche')) ?>">
+                <h2><?= e(t('module.compta')) ?></h2>
+                <p><?= e(t('module.compta.description')) ?></p>
+                <span class="etiquette"><?= e(t('module.compta.inactif')) ?></span>
+            </a>
+        <?php endif; ?>
+        <?php foreach (['import'] as $module): ?>
             <div class="tuile tuile-bientot">
                 <h2><?= e(t('module.' . $module)) ?></h2>
                 <p><?= e(t('module.' . $module . '.description')) ?></p>

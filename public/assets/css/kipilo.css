@@ -203,6 +203,21 @@ a.tuile:hover { border-color: var(--bleu); }
 details.carte summary { cursor: pointer; }
 .formulaire textarea { font: inherit; }
 
+.sous-menu { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 1rem; border-bottom: 1px solid var(--bord); }
+.sous-menu a { padding: .5rem .7rem; text-decoration: none; border-radius: 6px 6px 0 0; }
+.sous-menu a:hover { background: var(--bleu-clair); }
+.montant-recette { color: var(--vert); }
+.montant-depense { color: var(--rouge); }
+.negatif { color: var(--rouge) !important; }
+.champ-code { max-width: 6rem; }
+.deux-colonnes { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 800px) { .deux-colonnes { grid-template-columns: 1fr 1fr; } }
+.tableau-simple td, .tableau-simple th { display: table-cell !important; }
+.tableau-simple tr { display: table-row !important; border: 0 !important; }
+.tableau-simple tfoot th { text-align: left; }
+.formulaire-ligne { flex-wrap: wrap; }
+.formulaire-ligne input:not([type="checkbox"]) { font: inherit; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; }
+
 @media print {
     .entete, .pied, .non-imprime, .boutons, .filtres { display: none !important; }
     body { background: #fff; font-size: 12px; }

@@ -6,6 +6,8 @@ use Kipilo\Core\Migrations;
 use Kipilo\Core\Modules;
 use Kipilo\Module\Asbl\Depot as AsblDepot;
 use Kipilo\Module\Asbl\Exercices;
+use Kipilo\Module\Compta\Compta;
+use Kipilo\Module\Compta\Depot as ComptaDepot;
 use Kipilo\Module\Membres\Cotisations;
 use Kipilo\Module\Membres\Depot as MembresDepot;
 use Kipilo\Module\Membres\Membres;
@@ -146,6 +148,39 @@ function remplir_donnees_test(): void
             'date_paiement' => $exercice['date_debut'], 'mode_paiement' => 'virement',
         ]);
     }
+
+    // Comptabilité des « Amis du Parc » : exercice précédent clôturé, exercice en cours alimenté.
+    Compta::assurerParametres($parc);
+    Compta::enregistrerCompte($parc, null, ['type' => 'banque', 'libelle' => 'Compte courant', 'iban' => 'BE68539007547034']);
+    Compta::enregistrerCompte($parc, null, ['type' => 'caisse', 'libelle' => 'Caisse']);
+    $banque = (int) ComptaDepot::compteParLibelle($parc, 'Compte courant')['id'];
+    $caisse = (int) ComptaDepot::compteParLibelle($parc, 'Caisse')['id'];
+    $catR = static fn (string $code) => (int) ComptaDepot::categorieParCode($parc, 'recette', $code)['id'];
+    $catD = static fn (string $code) => (int) ComptaDepot::categorieParCode($parc, 'depense', $code)['id'];
+    $catNom = static fn (string $libelle) => (int) ComptaDepot::categorieParLibelle($parc, 'depense', $libelle)['id'];
+    $courant = Exercices::courant($parc);
+    $precedent = Database::ligne('SELECT * FROM exercices WHERE asbl_id = ? AND date_fin < ? ORDER BY date_debut DESC LIMIT 1', [$parc, $courant['date_debut']]);
+    Compta::definirSoldeOuverture($parc, $banque, (int) $precedent['id'], '1520,35');
+    Compta::definirSoldeOuverture($parc, $caisse, (int) $precedent['id'], '85');
+    $d = static fn (array $ex, int $jours) => date('Y-m-d', strtotime($ex['date_debut'] . " +$jours days"));
+    $ops = [
+        [$precedent, 10, 'recette', $banque, null, '350,00', $catR('733'), 'Subside communal fête de quartier', 'Ville de Liège'],
+        [$precedent, 40, 'depense', $banque, null, '212,40', $catD('60'), 'Boissons fête de quartier', 'Brasserie du Coin'],
+        [$precedent, 41, 'recette', $caisse, null, '480,00', $catR('70'), 'Bar fête de quartier', null],
+        [$precedent, 45, 'transfert', $caisse, $banque, '400,00', null, 'Dépôt de la caisse en banque', null],
+        [$precedent, 200, 'depense', $banque, null, '95,00', $catNom('Assurances'), 'Assurance RC annuelle', 'Ethias'],
+        [$courant, 5, 'depense', $banque, null, '12,50', $catD('65'), 'Frais de tenue de compte', 'Banque'],
+        [$courant, 20, 'depense', $caisse, null, '23,90', $catNom('Fournitures et petit matériel'), 'Petit matériel de jardinage', 'Brico'],
+    ];
+    foreach ($ops as [$ex, $jours, $sens, $compte, $dest, $montant, $categorie, $libelle, $tiers]) {
+        if ($d($ex, $jours) <= date('Y-m-d')) {
+            Compta::creerOperation($parc, [
+                'date_operation' => $d($ex, $jours), 'sens' => $sens, 'compte_id' => $compte, 'compte_destination_id' => $dest,
+                'montant' => $montant, 'categorie_id' => $categorie, 'libelle' => $libelle, 'tiers' => $tiers,
+            ], null);
+        }
+    }
+    Compta::cloturer($parc, (int) $precedent['id']);
 
     // Invitation en attente : nouveau@kipilo.test est invité comme secrétaire du Club Photo Namur.
     AsblDepot::creerInvitation($asblIds['Club Photo Namur'], 'nouveau@kipilo.test', 'secretaire',

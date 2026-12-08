@@ -3,13 +3,17 @@ declare(strict_types=1);
 
 namespace Kipilo\Module\Membres;
 
+use Kipilo\Core\Auth;
 use Kipilo\Core\Csv;
 use Kipilo\Core\Droits;
+use Kipilo\Core\Modules;
 use Kipilo\Core\Montant;
 use Kipilo\Core\PageIntrouvable;
 use Kipilo\Core\Validation;
 use Kipilo\Core\Vue;
 use Kipilo\Module\Asbl\Exercices;
+use Kipilo\Module\Compta\Compta;
+use Kipilo\Module\Compta\Depot as ComptaDepot;
 
 final class Controleur
 {
@@ -371,19 +375,38 @@ final class Controleur
             'mode_paiement' => $c['mode_paiement'] ?? 'virement',
             'remarque'      => $c['remarque'],
         ];
-        Vue::afficher('membres/paiement', ['c' => $c, 'v' => $v, 'erreurs' => $erreurs], t('cotisations.paiement'));
+        $asblId = Droits::asblId();
+        $lienCompta = $c['operation_id'] === null && Droits::peut('compta.modifier') && Modules::actif($asblId, 'compta');
+        Vue::afficher('membres/paiement', [
+            'c'          => $c,
+            'v'          => $v,
+            'erreurs'    => $erreurs,
+            'lienCompta' => $lienCompta,
+            'comptes'    => $lienCompta ? ComptaDepot::comptes($asblId, true) : [],
+        ], t('cotisations.paiement'));
     }
 
     public function paiement(): void
     {
         Droits::exiger('cotisations.modifier');
+        $asblId = Droits::asblId();
         $c = $this->cotisationOu404();
-        $erreurs = Cotisations::enregistrerPaiement(Droits::asblId(), (int) $c['id'], $_POST);
+        $erreurs = Cotisations::enregistrerPaiement($asblId, (int) $c['id'], $_POST);
         if ($erreurs !== []) {
             $this->formPaiement($erreurs, $_POST);
             return;
         }
         flash('succes', t('cotisations.paiement_ok'));
+
+        // Option : créer la recette correspondante dans la comptabilité (montant nouvellement payé).
+        $apres = Depot::cotisation($asblId, (int) $c['id']);
+        $delta = Montant::centimes($apres['montant_paye']) - Montant::centimes($c['montant_paye']);
+        if (!empty($_POST['creer_recette']) && $delta > 0 && $c['operation_id'] === null
+            && Droits::peut('compta.modifier') && Modules::actif($asblId, 'compta')) {
+            [$opId, $e] = Compta::recetteCotisation($asblId, (int) $c['id'], (int) ($_POST['compte_id'] ?? 0),
+                Montant::depuisCentimes($delta), (string) $apres['date_paiement'], Auth::id());
+            flash($opId !== null ? 'succes' : 'erreur', $opId !== null ? t('cotisations.recette_creee') : t('cotisations.recette_erreur', ['detail' => implode(' ', $e)]));
+        }
         redirection(url('membres', 'cotisations', ['exercice' => $c['exercice_id']]));
     }
 

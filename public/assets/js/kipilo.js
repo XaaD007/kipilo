@@ -23,6 +23,44 @@ document.addEventListener('DOMContentLoaded', function () {
         appliquer();
     });
 
+    // Saisie d'une opération : champs selon recette / dépense / transfert
+    document.querySelectorAll('form[data-operation]').forEach(function (form) {
+        var categorie = form.querySelector('#categorie_id');
+        var libelleCompte = form.querySelector('[data-libelle-compte]');
+        function appliquer() {
+            var choisi = form.querySelector('input[name="sens"]:checked');
+            var sens = choisi ? choisi.value : '';
+            form.querySelectorAll('[data-sens-zone]').forEach(function (zone) {
+                zone.hidden = zone.getAttribute('data-sens-zone').split(' ').indexOf(sens) === -1;
+            });
+            if (categorie) {
+                categorie.querySelectorAll('optgroup').forEach(function (g) {
+                    var visible = g.getAttribute('data-sens') === sens;
+                    g.hidden = !visible;
+                    g.disabled = !visible;
+                });
+                var opt = categorie.options[categorie.selectedIndex];
+                if (opt && opt.parentNode.tagName === 'OPTGROUP' && opt.parentNode.getAttribute('data-sens') !== sens) {
+                    categorie.value = '';
+                }
+            }
+            if (libelleCompte) {
+                libelleCompte.textContent = libelleCompte.getAttribute(sens === 'transfert' ? 'data-texte-transfert' : 'data-texte-normal');
+            }
+        }
+        form.querySelectorAll('input[name="sens"]').forEach(function (r) { r.addEventListener('change', appliquer); });
+        appliquer();
+    });
+
+    // Paiement de cotisation : choix du compte seulement si la recette est créée en compta
+    document.querySelectorAll('[data-montre-si]').forEach(function (zone) {
+        var caseACocher = document.getElementById(zone.getAttribute('data-montre-si'));
+        if (!caseACocher) { return; }
+        function appliquer() { zone.hidden = !caseACocher.checked; }
+        caseACocher.addEventListener('change', appliquer);
+        appliquer();
+    });
+
     // Bouton d'impression
     document.querySelectorAll('[data-imprimer]').forEach(function (b) {
         b.addEventListener('click', function () { window.print(); });

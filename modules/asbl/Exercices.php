@@ -69,6 +69,29 @@ final class Exercices
         }
     }
 
+    /**
+     * Garantit qu'un exercice couvre la date, en créant au besoin les exercices suivants
+     * ou précédents (import d'historique). Les exercices antérieurs suivent le réglage actuel.
+     */
+    public static function assurerDate(int $asblId, string $date): void
+    {
+        $premierDebut = Database::valeur('SELECT MIN(date_debut) FROM exercices WHERE asbl_id = ?', [$asblId]);
+        if ($premierDebut !== null && $date < $premierDebut) {
+            $asbl = Database::ligne('SELECT exercice_debut_mois, exercice_debut_jour FROM asbl WHERE id = ?', [$asblId]);
+            while ($date < $premierDebut) {
+                $fin = date('Y-m-d', strtotime($premierDebut . ' -1 day'));
+                $debut = self::debutContenant($fin, (int) $asbl['exercice_debut_mois'], (int) $asbl['exercice_debut_jour']);
+                Database::requete(
+                    'INSERT INTO exercices (asbl_id, libelle, date_debut, date_fin, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+                    [$asblId, self::libelle($debut, $fin), $debut, $fin, maintenant(), maintenant()]
+                );
+                $premierDebut = $debut;
+            }
+            return;
+        }
+        self::assurerJusqua($asblId, $date);
+    }
+
     /** À la création d'une ASBL : l'exercice en cours et le précédent (pour importer l'historique). */
     public static function initialiser(int $asblId, ?string $aujourdhui = null): void
     {
