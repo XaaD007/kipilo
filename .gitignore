@@ -1,0 +1,26 @@
+# --- Secrets : jamais dans Git ---
+/config/config.php
+.env
+*.cnf
+*.key
+*.pem
+
+# --- Donnees de travail locales (logs, mails simules, imports) ---
+/storage/*/*
+!/storage/*/.gitkeep
+
+# --- Donnees reelles, exports, sauvegardes : jamais dans Git ---
+*.csv
+!/tests/fixtures/*.csv
+*.sql.gz
+*.zip
+/sauvegardes/
+/exports/
+*.bak
+*.orig
+
+# --- Outils / systeme ---
+/.claude/settings.local.json
+Thumbs.db
+desktop.ini
+.DS_Store
