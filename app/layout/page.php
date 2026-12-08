@@ -34,6 +34,9 @@
                 </a>
             <?php endif; ?>
             <a href="<?= e(url('accueil')) ?>"><?= e(t('menu.accueil')) ?></a>
+            <?php if ($asbl): ?>
+                <a href="<?= e(url('asbl', 'fiche')) ?>"><?= e(t('asbl.fiche.titre')) ?></a>
+            <?php endif; ?>
             <?php if ((int) $utilisateur['super_admin'] === 1): ?>
                 <a href="<?= e(url('superadmin')) ?>"><?= e(t('menu.superadmin')) ?></a>
             <?php endif; ?>

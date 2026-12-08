@@ -100,5 +100,5 @@ test('super-admin : les listes ne contiennent que comptes et ASBL', function () 
     $u = SuperadminDepot::utilisateurs();
     verifier_vrai(count($u) >= 8);
     verifier_faux(array_key_exists('mot_de_passe_hash', $u[0]), 'Jamais de hash de mot de passe dans la liste');
-    verifier_egal(3, count(SuperadminDepot::asbls()));
+    verifier_vrai(count(SuperadminDepot::asbls()) >= 3);
 });

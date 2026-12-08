@@ -74,6 +74,12 @@ function date_fr(?string $date): string
     return $ts === false ? '' : (strlen($date) > 10 ? date('d/m/Y H:i', $ts) : date('d/m/Y', $ts));
 }
 
+/** IBAN lisible par groupes de 4 : BE68 5390 0754 7034. */
+function format_iban(string $iban): string
+{
+    return trim(chunk_split(strtoupper(preg_replace('/\s+/', '', $iban) ?? ''), 4, ' '));
+}
+
 function ip_client(): string
 {
     return (string) ($_SERVER['REMOTE_ADDR'] ?? 'cli');

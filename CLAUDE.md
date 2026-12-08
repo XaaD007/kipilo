@@ -146,8 +146,10 @@ Règles générales : `utf8mb4`, InnoDB, clés étrangères. Chaque table métie
 |---|---|
 | `utilisateurs` | e-mail (unique), mot_de_passe_hash, nom, prénom, email_confirme_le, actif, super_admin, derniere_connexion |
 | `utilisateur_asbl` | utilisateur_id, asbl_id, role (`admin`, `tresorier`, `secretaire`, `lecteur`) |
-| `asbl` | dénomination, numéro BCE, adresse du siège, e-mail, IBAN, statut_tva (`non_assujettie`, `exemptee_art44`, `franchise`, `assujettie`), agreee_dons, exercice_debut_mois, exercice_debut_jour, suspendue |
+| `asbl` | dénomination, numéro BCE (unique, contrôle modulo 97), adresse du siège, e-mail, IBAN (contrôle modulo 97), statut_tva (`non_assujettie`, `exemptee_art44`, `franchise`, `assujettie`), agreee_dons, exercice_debut_mois, exercice_debut_jour, suspendue |
 | `exercices` | asbl_id, libellé (« 2025-2026 »), date_debut, date_fin, cloture |
+| `invitations` | asbl_id, e-mail, rôle, jeton_hash, invite_par, expire_le (14 jours), acceptee_le, annulee_le. Seul le compte ayant cette adresse peut accepter. |
+| `asbl_modules` | asbl_id, module, statut (`essai`, `payant`), date_debut, date_fin (NULL = sans fin). Seuls les modules payants y figurent. |
 | `personnes` | asbl_id, type (physique/morale), nom, prénom ou dénomination, forme, adresse, e-mail, téléphone, date_naissance (facultative), notes |
 | `categories_membre` | asbl_id, libellé, membre_effectif (oui/non), actif |
 | `membres` | asbl_id, personne_id, categorie_id, date_admission, date_sortie, motif_sortie (`demission`, `exclusion`, `deces`, `autre`), inscrit_registre_le. Une nouvelle adhésion crée une nouvelle ligne : l'historique est conservé. |
@@ -222,6 +224,18 @@ une ligne de valeurs **inventées**. Ne pas ouvrir ses vrais fichiers.
 
 ---
 
+## 6 bis. Offre commerciale (décidée le 08/12/2026)
+
+- **Gratuit pour toute ASBL** : fiche ASBL, équipe (utilisateurs et rôles), module Membres
+  (registre des membres, cotisations, import de membres).
+- **Payants, par ASBL et par an** (jamais par utilisateur) : `compta`, `factures`, `dons`,
+  `ag`, `mandats`, `subsides` (liste dans `Modules::PAYANTS`).
+- **Essai gratuit de 30 jours** de tous les modules payants à la création de l'ASBL.
+- Chaque contrôleur d'un module payant appelle `Modules::exiger('<module>')` en plus de
+  `Droits::exiger(...)`. Les données restent conservées quand un module expire.
+- Paiement en ligne : plus tard (prestataire type Mollie/Bancontact, accord de Xavier requis).
+  À clarifier avant de vendre : quelle entité facture Kipilo (factures Peppol vers les ASBL assujetties).
+
 ## 7. Obligations belges (état au 08/12/2026)
 
 Ces notes ne constituent pas un avis juridique. Revérifier sur la source officielle avant de
@@ -278,6 +292,9 @@ coder le module concerné.
 - Mails simulés : `storage/mails/*.eml`. Logs PHP : `storage/logs/php-erreurs.log`.
 - Comptes inventés de `kipilo_test` : `*@kipilo.test`, mot de passe `kipilo-test-2026`
   (super, admin, tresorier, secretaire, lecteur, nouveau, nonconfirme, suspendu).
+  ASBL inventées : « Les Amis du Parc » (exercice au 1er juin, tous modules payés),
+  « Club Photo Namur » (essai terminé ; nouveau@ y est invité comme secrétaire),
+  « ASBL Fermée (suspendue) ».
 - Git : identité locale `XaaD007` (adresse noreply GitHub), dépôt privé
   https://github.com/XaaD007/kipilo (branche `main`).
 
@@ -293,8 +310,8 @@ C:\xampp\php\php.exe scripts\superadmin.php --base=test --email=...   # donner l
 ## 9. Avancement
 
 - [x] Étape 0 – installation (08/12/2026)
-- [x] Étape 1 – socle : code et tests faits, en attente de la validation de Xavier
-- [ ] Étape 2 – fiche ASBL
+- [x] Étape 1 – socle (validée par Xavier)
+- [x] Étape 2 – fiche ASBL, exercices, équipe et invitations, offre (code et tests faits, à tester par Xavier)
 - [ ] Étape 3 – membres et cotisations
 - [ ] Étape 4 – compta simplifiée
 - [ ] Étape 5 – import CSV

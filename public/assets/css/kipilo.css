@@ -95,6 +95,34 @@ small { color: inherit; opacity: .8; }
 .erreur-champ { font-size: .9rem; color: var(--rouge); margin: .3rem 0 0; }
 .liens-secondaires { margin-top: 1.25rem; text-align: center; font-size: .95rem; }
 
+.formulaire fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; }
+.formulaire legend { font-size: 1.1rem; font-weight: 700; color: var(--bleu); padding: 0; margin-bottom: .25rem; }
+.ligne-champs { display: flex; gap: .75rem; }
+.ligne-champs > div { flex: 1; display: flex; flex-direction: column; }
+.ligne-champs > .champ-large { flex: 2; }
+.choix-radio, .choix-case {
+    display: flex; gap: .6rem; align-items: flex-start; font-weight: 400 !important;
+    padding: .6rem .7rem; border: 1px solid var(--bord); border-radius: 8px; margin-top: .5rem !important; cursor: pointer;
+}
+.choix-radio input, .choix-case input { width: auto; margin-top: .3rem; transform: scale(1.3); }
+.choix-radio small, .choix-case small { color: var(--texte-doux); }
+.formulaire-ligne { display: flex; gap: .4rem; align-items: center; }
+.formulaire-ligne select { font: inherit; padding: .35rem; border: 1px solid var(--bord); border-radius: 6px; }
+.en-ligne { display: inline; margin: 0; }
+.lien-texte { background: none; border: 0; padding: 0; font: inherit; color: var(--rouge); text-decoration: underline; cursor: pointer; }
+.boutons { display: flex; flex-wrap: wrap; gap: .6rem; margin: .5rem 0 1rem; }
+.formulaire .boutons .bouton { margin-top: 0; }
+.liste-simple { list-style: none; padding: 0; margin: 0 0 1rem; }
+.liste-simple li { padding: .6rem 0; border-bottom: 1px solid var(--bord); }
+.fiche { display: grid; grid-template-columns: 1fr; gap: .15rem 1rem; margin: 0; }
+.fiche dt { font-size: .85rem; color: var(--texte-doux); margin-top: .5rem; }
+.fiche dd { margin: 0; font-weight: 600; }
+@media (min-width: 600px) {
+    .fiche { grid-template-columns: 220px 1fr; }
+    .fiche dt { margin-top: 0; }
+}
+.carte-invitation { border-left: 5px solid var(--orange); }
+
 /* Boutons */
 .bouton {
     display: inline-block; font: inherit; font-weight: 600; text-align: center; text-decoration: none;
@@ -105,6 +133,9 @@ small { color: inherit; opacity: .8; }
 .bouton-principal { background: var(--bleu); color: var(--blanc); }
 .bouton-principal:hover { background: #0c2643; }
 .bouton-petit { padding: .35rem .8rem; min-height: 38px; font-size: .9rem; }
+.bouton-danger { border-color: var(--rouge); color: var(--rouge); }
+.bouton-danger:hover { background: var(--rouge-clair); }
+a.tuile:hover { border-color: var(--bleu); }
 
 /* Messages */
 .message { padding: .8rem 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 5px solid; }

@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 use Kipilo\Core\Database;
 use Kipilo\Core\Migrations;
+use Kipilo\Core\Modules;
+use Kipilo\Module\Asbl\Depot as AsblDepot;
+use Kipilo\Module\Asbl\Exercices;
 
 /** Mot de passe de TOUS les comptes inventés de kipilo_test. */
 const MDP_TEST = 'kipilo-test-2026';
@@ -57,8 +60,8 @@ function remplir_donnees_test(): void
 
     $asbls = [
         // dénomination, n° entreprise, localité, mois début exercice, suspendue
-        ['Les Amis du Parc',      '0123.456.789', 'Liège', 6, 0],
-        ['Club Photo Namur',      '0987.654.321', 'Namur', 1, 0],
+        ['Les Amis du Parc',      '0123.456.749', 'Liège', 6, 0],
+        ['Club Photo Namur',      '0987.654.394', 'Namur', 1, 0],
         ['ASBL Fermée (suspendue)', null,         'Mons',  1, 1],
     ];
     $asblIds = [];
@@ -85,4 +88,21 @@ function remplir_donnees_test(): void
             [$ids[$email], $asblIds[$denom], $role, $m]
         );
     }
+
+    foreach ($asblIds as $asblId) {
+        Exercices::initialiser($asblId);
+    }
+
+    // Offre : « Les Amis du Parc » a payé tous les modules ; l'essai de « Club Photo Namur » est terminé.
+    foreach (Modules::PAYANTS as $module) {
+        Database::requete(
+            'INSERT INTO asbl_modules (asbl_id, module, statut, date_debut, date_fin, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, ?, ?)',
+            [$asblIds['Les Amis du Parc'], $module, 'payant', '2025-06-01', $m, $m]
+        );
+    }
+    Modules::demarrerEssai($asblIds['Club Photo Namur'], date('Y-m-d', strtotime('-60 days')));
+
+    // Invitation en attente : nouveau@kipilo.test est invité comme secrétaire du Club Photo Namur.
+    AsblDepot::creerInvitation($asblIds['Club Photo Namur'], 'nouveau@kipilo.test', 'secretaire',
+        hash('sha256', 'invitation-de-test'), $ids['admin@kipilo.test'], date('Y-m-d H:i:s', strtotime('+14 days')));
 }

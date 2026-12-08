@@ -5,13 +5,16 @@ namespace Kipilo\Module\Accueil;
 
 use Kipilo\Core\Auth;
 use Kipilo\Core\Droits;
+use Kipilo\Core\Modules;
 use Kipilo\Core\Vue;
+use Kipilo\Module\Asbl\Depot as AsblDepot;
 
 final class Controleur
 {
     public function index(): void
     {
-        $asbls = Droits::asblsDe((int) Auth::id());
+        $utilisateur = (array) Auth::utilisateur();
+        $asbls = Droits::asblsDe((int) $utilisateur['id']);
         $asbl = Droits::asblActive();
 
         if ($asbl === null && count($asbls) === 1) {
@@ -22,8 +25,11 @@ final class Controleur
         }
 
         Vue::afficher('accueil/index', [
-            'utilisateur' => Auth::utilisateur(),
+            'utilisateur' => $utilisateur,
             'asbl'        => $asbl,
+            'invitations' => AsblDepot::invitationsOuvertesPour(normaliser_email($utilisateur['email'])),
+            'modules'     => $asbl ? Modules::etat((int) $asbl['id']) : [],
+            'peutEquipe'  => Droits::peut('utilisateurs.gerer'),
         ], t('menu.accueil'));
     }
 }

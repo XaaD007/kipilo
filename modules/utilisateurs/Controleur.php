@@ -25,7 +25,12 @@ final class Controleur
         }
 
         $uid = (int) $resultat['utilisateur']['id'];
+        // Page à rouvrir après connexion (ex. lien d'invitation) : uniquement une adresse interne.
+        $apres = (string) ($_SESSION['apres_connexion'] ?? '');
         Auth::ouvrirSession($uid);
+        if (preg_match('/^index\.php\?m=[a-z]+&a=[a-z_]+(&jeton=[a-f0-9]{64})?$/', $apres)) {
+            redirection($apres);
+        }
         $asbls = Droits::asblsDe($uid);
         if (count($asbls) === 1) {
             Droits::choisirAsbl((int) $asbls[0]['id']);
