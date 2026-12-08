@@ -30,8 +30,8 @@ test('socle : tous les textes utilisés dans le code existent dans fr.php', func
     foreach ($fichiers as $f) {
         preg_match_all("/\\bt\\('([a-z0-9_.]+)'/", (string) file_get_contents($f), $m);
         foreach ($m[1] as $cle) {
-            // Une clé se terminant par « . » est complétée dynamiquement (ex. 'role.' . $role).
-            if (!str_ends_with($cle, '.') && !isset($textes[$cle])) {
+            // Une clé se terminant par « . » ou « _ » est complétée dynamiquement (ex. 'role.' . $role).
+            if (!str_ends_with($cle, '.') && !str_ends_with($cle, '_') && !isset($textes[$cle])) {
                 $manquants[] = basename($f) . ' : ' . $cle;
             }
         }

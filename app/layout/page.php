@@ -39,6 +39,9 @@
                 <?php if (\Kipilo\Core\Modules::actif((int) $asbl['id'], 'compta')): ?>
                     <a href="<?= e(url('compta')) ?>"><?= e(t('module.compta')) ?></a>
                 <?php endif; ?>
+                <?php if (\Kipilo\Core\Droits::peut('import.membres') || \Kipilo\Core\Droits::peut('import.operations')): ?>
+                    <a href="<?= e(url('import')) ?>"><?= e(t('module.import')) ?></a>
+                <?php endif; ?>
                 <a href="<?= e(url('asbl', 'fiche')) ?>"><?= e(t('asbl.fiche.titre')) ?></a>
             <?php endif; ?>
             <?php if ((int) $utilisateur['super_admin'] === 1): ?>

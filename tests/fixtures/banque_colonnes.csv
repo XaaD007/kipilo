@@ -1,0 +1,4 @@
+Date opération;Crédit;Débit;Libellé;Catégorie
+2026-02-01;100,00;;Cotisation Durand;Cotisations
+2026-02-02;;12,50;Frais;65
+2026-02-03;;30,00;Achat inconnu;Catégorie qui n'existe pas

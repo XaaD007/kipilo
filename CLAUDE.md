@@ -95,8 +95,9 @@ KIPILO/
 │  ├─ layout/  page.php (en-tête, menu, messages, pied), erreur.php
 │  └─ lang/    fr.php  (tous les textes de l'interface ; nl.php plus tard)
 ├─ modules/                ← un dossier par module
-│  ├─ utilisateurs/  accueil/  asbl/  superadmin/   (étape 1)
-│  ├─ membres/  compta/  import/                     (étapes 3 à 5)
+│  ├─ utilisateurs/  accueil/  asbl/  superadmin/   (étapes 1-2)
+│  ├─ membres/  compta/  import/                     (étapes 3 à 5 ; services Membres,
+│  │                                                  Cotisations, Compta, Imports)
 │  └─ (plus tard) factures/ mandats/ ag/ dons/ subsides/
 │     chaque module : routes.php, Controleur.php, Depot.php (SQL),
 │                     un service métier si besoin (ex. Comptes.php), vues/
@@ -127,7 +128,12 @@ KIPILO/
 - Montants : `Montant::lire()` pour les saisies (« 1.234,56 »), `Montant::centimes()` pour
   calculer, `montant()` pour afficher. Exports : `Csv::envoyer()` (UTF-8 BOM, « ; », formules neutralisées).
 - Lancer les tests avec Git Bash (`/c/xampp/php/php.exe tests/lanceur.php`) : PowerShell
-  masque parfois les erreurs fatales.
+  masque parfois les erreurs fatales. Fichiers CSV de test (inventés) : `tests/fixtures/`.
+- Import : le fichier envoyé n'est jamais conservé ; les lignes brutes sont stockées le temps
+  de l'aperçu puis effacées après validation ou abandon (RGPD).
+- Exercices : `Exercices::assurerDate()` crée au besoin les exercices suivants ou précédents
+  (import d'historique). Opérations acceptées de 1990 à aujourd'hui + 1 an.
+- `Database::transaction()` est réentrante (une transaction déjà ouverte est réutilisée).
 - Pas de script ni de style dans le HTML (CSP stricte) : tout dans `public/assets/`.
   Confirmation avant action : `<form data-confirmer="Message ?">`.
 - Textes de l'interface via `t('cle')` (fichier `app/lang/fr.php`).
@@ -322,8 +328,15 @@ C:\xampp\php\php.exe scripts\superadmin.php --base=test --email=...   # donner l
 - [x] Étape 2 – fiche ASBL, exercices, équipe et invitations, offre (code et tests faits, à tester par Xavier)
 - [x] Étape 3 – membres, registre légal, catégories, cotisations (code et tests faits, à tester par Xavier)
   Xavier a demandé d'enchaîner les étapes et de tout vérifier en bloc.
-- [ ] Étape 4 – compta simplifiée
-- [ ] Étape 5 – import CSV
+- [x] Étape 4 – compta simplifiée : comptes, soldes d'ouverture, catégories (codes du plan
+  comptable), journal, transferts, rapport recettes/dépenses, clôture avec report des soldes,
+  recette créée depuis un paiement de cotisation (à tester par Xavier)
+- [x] Étape 5 – import CSV générique (membres, opérations) : correspondance des colonnes devinée,
+  modèles mémorisés, aperçu, doublons, validation en une transaction (à tester par Xavier)
+  **Reste à faire** : modèle commun « xaadstudio » (`modeles_import`, asbl_id NULL) dès que
+  Xavier fournit les en-têtes de ses exports (sans données réelles).
+- [ ] `kipilo_reel` : structure pas encore créée. Xavier lance lui-même la sauvegarde puis
+  `migrer.php --base=reel --sauvegarde-faite`, et passe `'base' => 'reel'` dans config.php.
 
 À faire plus tard (noté en route) : page « politique de confidentialité » liée à l'inscription
 (RGPD), envoi réel des e-mails en production, double authentification.

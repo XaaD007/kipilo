@@ -1,0 +1,8 @@
+Nom;Prénom;Adresse;Code postal;Ville;E-mail;Date d'adhésion;Catégorie
+Durand;Élodie;Rue des Lilas 3;4000;Liège;elodie.durand@exemple.test;15/03/2022;Membre effectif
+Dupont;Marie;Rue des Tilleuls 4;4000;Liège;MARIE.DUPONT@exemple.test;01/09/2019;Membre effectif
+Lefèvre;Paul;Rue Neuve 10;4020;Liège;;2023-01-10;Membre adhérent
+;Sans nom;Rue X 1;4000;Liège;;2023-01-10;Membre effectif
+Durand;Élodie;Rue des Lilas 3;4000;Liège;;15/03/2022;Membre effectif
+Martin;Luc;Rue Y 2;4000;Liège;luc.martin@exemple.test;10/10/2024;Membre d'honneur
+

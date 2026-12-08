@@ -218,6 +218,11 @@ details.carte summary { cursor: pointer; }
 .formulaire-ligne { flex-wrap: wrap; }
 .formulaire-ligne input:not([type="checkbox"]) { font: inherit; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; }
 
+.tableau-extrait { font-size: .85rem; }
+.tableau-extrait th, .tableau-extrait td { white-space: nowrap; }
+.tableau-large { overflow-x: auto; }
+.tableau-defilant { overflow-x: auto; }
+
 @media print {
     .entete, .pied, .non-imprime, .boutons, .filtres { display: none !important; }
     body { background: #fff; font-size: 12px; }

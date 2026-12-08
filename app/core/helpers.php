@@ -74,6 +74,19 @@ function date_fr(?string $date): string
     return $ts === false ? '' : (strlen($date) > 10 ? date('d/m/Y H:i', $ts) : date('d/m/Y', $ts));
 }
 
+/** Texte comparable : minuscules, sans accents ni ponctuation, espaces simples. « Élodie  D'Hondt » -> « elodie d hondt ». */
+function normaliser_texte(?string $texte): string
+{
+    $t = mb_strtolower(trim((string) $texte));
+    $t = strtr($t, [
+        'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ã' => 'a', 'å' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e',
+        'ë' => 'e', 'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i', 'ñ' => 'n', 'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'ö' => 'o',
+        'õ' => 'o', 'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ý' => 'y', 'ÿ' => 'y', 'œ' => 'oe', 'æ' => 'ae', 'ß' => 'ss',
+    ]);
+    $t = preg_replace('/[^a-z0-9@.]+/', ' ', $t) ?? '';
+    return trim(preg_replace('/\s+/', ' ', $t) ?? '');
+}
+
 /** Nom affiché d'une personne : « Dupont Marie » ou « Club X (ASBL) ». */
 function nom_personne(array $p): string
 {

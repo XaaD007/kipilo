@@ -65,12 +65,11 @@ foreach ($modules as $m) {
                 <span class="etiquette"><?= e(t('module.compta.inactif')) ?></span>
             </a>
         <?php endif; ?>
-        <?php foreach (['import'] as $module): ?>
-            <div class="tuile tuile-bientot">
-                <h2><?= e(t('module.' . $module)) ?></h2>
-                <p><?= e(t('module.' . $module . '.description')) ?></p>
-                <span class="etiquette"><?= e(t('accueil.bientot')) ?></span>
-            </div>
-        <?php endforeach; ?>
+        <?php if (\Kipilo\Core\Droits::peut('import.membres') || \Kipilo\Core\Droits::peut('import.operations')): ?>
+            <a class="tuile" href="<?= e(url('import')) ?>">
+                <h2><?= e(t('module.import')) ?></h2>
+                <p><?= e(t('module.import.description')) ?></p>
+            </a>
+        <?php endif; ?>
     </div>
 <?php endif; ?>

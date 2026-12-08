@@ -82,9 +82,13 @@ final class Database
         return (int) self::pdo()->lastInsertId();
     }
 
+    /** Exécute $fn dans une transaction ; si une transaction est déjà ouverte, s'y joint. */
     public static function transaction(callable $fn): mixed
     {
         $pdo = self::pdo();
+        if ($pdo->inTransaction()) {
+            return $fn();
+        }
         $pdo->beginTransaction();
         try {
             $resultat = $fn();
