@@ -1,0 +1,85 @@
+<?php
+declare(strict_types=1);
+
+use Kipilo\Core\Config;
+use Kipilo\Core\Csrf;
+
+/** Échappe un texte pour l'affichage HTML. À utiliser pour TOUT texte affiché. */
+function e(mixed $texte): string
+{
+    return htmlspecialchars((string) $texte, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** Texte de l'interface (app/lang/fr.php), avec remplacement de {param}. */
+function t(string $cle, array $params = []): string
+{
+    static $textes = null;
+    $textes ??= require KIPILO_RACINE . '/app/lang/fr.php';
+    $texte = $textes[$cle] ?? $cle;
+    foreach ($params as $nom => $valeur) {
+        $texte = str_replace('{' . $nom . '}', (string) $valeur, $texte);
+    }
+    return $texte;
+}
+
+/** URL interne : url('membres', 'liste', ['id' => 3]). */
+function url(string $module, string $action = 'index', array $params = []): string
+{
+    return 'index.php?' . http_build_query(['m' => $module, 'a' => $action] + $params);
+}
+
+/** URL absolue (liens envoyés par e-mail). */
+function url_absolue(string $module, string $action = 'index', array $params = []): string
+{
+    return rtrim((string) Config::get('url_base'), '/') . '/' . url($module, $action, $params);
+}
+
+function redirection(string $url): never
+{
+    header('Location: ' . $url, true, 303);
+    exit;
+}
+
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+}
+
+function flashs(): array
+{
+    $messages = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $messages;
+}
+
+/** Champ caché CSRF à placer dans chaque formulaire POST. */
+function champ_csrf(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(Csrf::jeton()) . '">';
+}
+
+/** Date et heure courantes (heure belge), format SQL. Ne jamais utiliser NOW() en SQL. */
+function maintenant(): string
+{
+    return date('Y-m-d H:i:s');
+}
+
+/** Affichage belge d'une date SQL : 2026-06-01 -> 01/06/2026. */
+function date_fr(?string $date): string
+{
+    if ($date === null || $date === '') {
+        return '';
+    }
+    $ts = strtotime($date);
+    return $ts === false ? '' : (strlen($date) > 10 ? date('d/m/Y H:i', $ts) : date('d/m/Y', $ts));
+}
+
+function ip_client(): string
+{
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? 'cli');
+}
+
+function normaliser_email(string $email): string
+{
+    return mb_strtolower(trim($email));
+}

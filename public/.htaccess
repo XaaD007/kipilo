@@ -1,0 +1,11 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Bloquer les fichiers cachés (.htaccess, .git…) et les fichiers de sauvegarde
+<FilesMatch "^\.|\.(bak|orig|sql|log|ini|cnf)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

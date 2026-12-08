@@ -89,19 +89,22 @@ KIPILO/
 │  ├─ .htaccess
 │  └─ assets/ css/ js/ img/
 ├─ app/                    ← parties communes, à un seul endroit
-│  ├─ core/    Database.php, Auth.php, Droits.php, Csrf.php, Vue.php,
-│  │           Validation.php, Csv.php, Mailer.php, Audit.php, helpers.php
-│  ├─ layout/  en-tete.php, menu.php, pied.php
+│  ├─ bootstrap.php  chargement commun (site, scripts, tests) + autoload
+│  ├─ core/    Config, Database, Session, Auth, Droits, Csrf, Routeur, Vue,
+│  │           Mailer, Audit, Limiteur, Migrations, AccesRefuse, PageIntrouvable, helpers.php
+│  ├─ layout/  page.php (en-tête, menu, messages, pied), erreur.php
 │  └─ lang/    fr.php  (tous les textes de l'interface ; nl.php plus tard)
 ├─ modules/                ← un dossier par module
-│  ├─ utilisateurs/  asbl/  membres/  compta/  import/  superadmin/
+│  ├─ utilisateurs/  accueil/  asbl/  superadmin/   (étape 1)
+│  ├─ membres/  compta/  import/                     (étapes 3 à 5)
 │  └─ (plus tard) factures/ mandats/ ag/ dons/ subsides/
-│     chaque module : routes.php, Controleur.php, Depot.php (SQL), vues/
+│     chaque module : routes.php, Controleur.php, Depot.php (SQL),
+│                     un service métier si besoin (ex. Comptes.php), vues/
 ├─ lib/                    bibliothèques externes validées (vide en V1)
 ├─ config/   config.exemple.php (dans Git) · config.php (HORS Git)
-├─ database/ schema.sql · migrations/NNN_description.sql · donnees_test.sql
-├─ scripts/  migrer.php, reinitialiser_test.php, sauvegarder_reel.ps1  (CLI uniquement)
-├─ tests/    lanceur.php + un fichier de tests par module
+├─ database/ migrations/NNN_description.sql · donnees_test.php (données inventées)
+├─ scripts/  migrer.php, reinitialiser_test.php, superadmin.php, sauvegarder_reel.ps1 (CLI)
+├─ tests/    lanceur.php, outils.php + un fichier <module>_test.php par module
 ├─ storage/  logs/ mails/ imports/   (HORS Git, non accessible depuis le web)
 ├─ CLAUDE.md · README.md · .gitignore
 ```
@@ -109,10 +112,20 @@ KIPILO/
 ### Conventions de code
 - PHP ≥ 8.2, `declare(strict_types=1);`, UTF-8 sans BOM, fins de ligne LF.
 - Noms en français, cohérents avec le domaine : `Membre`, `Cotisation`, `Depot`.
-- Contrôleurs minces. Le SQL est uniquement dans les classes `Depot`.
+- Contrôleurs minces. Le SQL est uniquement dans les classes `Depot`. Les règles métier
+  vont dans un service du module (ex. `Comptes`), qui ne touche pas à la session : testable.
 - Les vues sont des fichiers PHP qui affichent seulement, avec `e()` partout.
 - Navigation par `index.php?m=<module>&a=<action>`, sans réécriture d'URL (compatible avec
   tous les hébergements mutualisés).
+- Classes : namespace `Kipilo\Core\X` (app/core/X.php) et `Kipilo\Module\<Module>\X`
+  (modules/<module>/X.php), chargées automatiquement.
+- Routes (`modules/<module>/routes.php`) : `'action' => ['acces' => ..., 'GET' => 'methode', 'POST' => 'methode']`.
+  Accès : `invite` (non connecté), `public`, `connecte`, `superadmin`. Le routeur vérifie
+  l'accès et le jeton CSRF de chaque POST ; les droits par ASBL se vérifient dans le contrôleur
+  avec `Droits::exiger('permission')`.
+- Dates et heures calculées en PHP (`maintenant()`, heure belge), jamais `NOW()` en SQL.
+- Pas de script ni de style dans le HTML (CSP stricte) : tout dans `public/assets/`.
+  Confirmation avant action : `<form data-confirmer="Message ?">`.
 - Textes de l'interface via `t('cle')` (fichier `app/lang/fr.php`).
 - Interface simple pour des bénévoles, d'abord pensée pour le téléphone (mobile first) :
   gros boutons, formulaires courts, messages clairs.
@@ -148,7 +161,7 @@ Règles générales : `utf8mb4`, InnoDB, clés étrangères. Chaque table métie
 | `imports` | asbl_id, type, nom_fichier, empreinte_sha256, statut (`apercu`, `valide`, `annule`), nb_lignes, created_by |
 | `import_lignes` | import_id, numero_ligne, donnees (JSON), statut (`nouveau`, `doublon`, `erreur`), message, cible_id |
 | `journal_audit` | asbl_id, utilisateur_id, action, table_cible, cible_id, details (JSON), ip, created_at |
-| `tentatives_connexion` | e-mail, ip, reussie, created_at |
+| `tentatives_connexion` | type (`connexion`, `inscription`, `mot_de_passe`), e-mail, ip, reussie, created_at |
 | `jetons` | utilisateur_id, type (`confirmation`, `mot_de_passe`), jeton_hash, expire_le, utilise_le |
 | `schema_migrations` | version, appliquee_le |
 
@@ -254,11 +267,37 @@ coder le module concerné.
 
 ---
 
-## 8. Commandes utiles (complétées au fil des étapes)
+## 8. Environnement local et commandes
+
+- XAMPP dans `C:\xampp` : PHP 8.2, MariaDB 10.4 (ne pas utiliser de fonction SQL plus récente
+  que MariaDB 10.4). Apache et MariaDB écoutent uniquement sur 127.0.0.1.
+- Hôte virtuel Apache (`C:\xampp\apache\conf\extra\httpd-vhosts.conf`) : http://localhost sert
+  `public/` du projet (`Require local`). phpMyAdmin : http://localhost/phpmyadmin (root).
+- Accès privés : `C:\KipiloPrive\acces-mysql.txt` et `mysql-reel.cnf` (jamais lus ni affichés
+  sans raison). Copies d'origine des fichiers XAMPP modifiés : `*.orig`.
+- Mails simulés : `storage/mails/*.eml`. Logs PHP : `storage/logs/php-erreurs.log`.
+- Comptes inventés de `kipilo_test` : `*@kipilo.test`, mot de passe `kipilo-test-2026`
+  (super, admin, tresorier, secretaire, lecteur, nouveau, nonconfirme, suspendu).
+- Git : identité locale `XaaD007` (adresse noreply GitHub), dépôt privé
+  https://github.com/XaaD007/kipilo (branche `main`).
 
 ```powershell
-php tests/lanceur.php                 # tests automatiques (kipilo_test uniquement)
-php scripts/reinitialiser_test.php    # recrée kipilo_test avec les données inventées
-php scripts/migrer.php --base=test    # applique les migrations sur kipilo_test
-# Sur kipilo_reel : jamais sans l'accord de Xavier, et toujours après sauvegarde.
+C:\xampp\php\php.exe tests\lanceur.php                 # tests (recrée kipilo_test à chaque fois)
+C:\xampp\php\php.exe scripts\reinitialiser_test.php    # recrée kipilo_test avec les données inventées
+C:\xampp\php\php.exe scripts\migrer.php --base=test    # migrations sur kipilo_test
+C:\xampp\php\php.exe scripts\superadmin.php --base=test --email=...   # donner le rôle super-admin
+# kipilo_reel : jamais sans l'accord de Xavier. Migration = sauvegarder_reel.ps1 puis
+#   C:\xampp\php\php.exe scripts\migrer.php --base=reel --sauvegarde-faite
 ```
+
+## 9. Avancement
+
+- [x] Étape 0 – installation (08/12/2026)
+- [x] Étape 1 – socle : code et tests faits, en attente de la validation de Xavier
+- [ ] Étape 2 – fiche ASBL
+- [ ] Étape 3 – membres et cotisations
+- [ ] Étape 4 – compta simplifiée
+- [ ] Étape 5 – import CSV
+
+À faire plus tard (noté en route) : page « politique de confidentialité » liée à l'inscription
+(RGPD), envoi réel des e-mails en production, double authentification.
